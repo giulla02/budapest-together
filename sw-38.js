@@ -1,0 +1,5 @@
+const CACHE='bt-shell-38', CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+const assets=['./index.html','./app-38.js','./guia.html','./icon.png','./manifest.webmanifest',CDN];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bt-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;if(e.request.mode==='navigate'&&u.origin===self.location.origin&&u.pathname.startsWith(new URL(self.registration.scope).pathname)){e.respondWith(fetch(e.request).catch(()=>caches.match(u.pathname.endsWith('guia.html')?'./guia.html':'./index.html')));return}if(assets.some(a=>new URL(a,self.registration.scope).href===u.href.split('?')[0]))e.respondWith(caches.open(CACHE).then(async c=>await c.match(u.href.split('?')[0])||fetch(e.request)));});
